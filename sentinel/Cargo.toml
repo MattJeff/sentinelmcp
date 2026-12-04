@@ -19,7 +19,7 @@ exclude = ["sentinel-desktop"]
 [workspace.package]
 version = "0.8.0"
 edition = "2021"
-license = "MIT"
+license-file = "../LICENSE"
 authors = ["Sentinel MCP Team"]
 repository = "https://github.com/MattJeff/sentinelmcp"
 homepage = "https://github.com/MattJeff/sentinelmcp"

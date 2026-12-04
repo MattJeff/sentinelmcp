@@ -2,7 +2,7 @@
 name = "sentinel-stix"
 version.workspace = true
 edition = "2021"
-license.workspace = true
+license-file.workspace = true
 description = "Sentinel MCP — génération de bundles STIX 2.1 (SDO/SCO/SRO) à partir de l'état Sentinel (serveurs, constats, threat intel)"
 repository.workspace = true
 homepage.workspace = true

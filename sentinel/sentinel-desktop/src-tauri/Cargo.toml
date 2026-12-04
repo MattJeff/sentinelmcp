@@ -5,7 +5,7 @@ name = "sentinel-desktop"
 version = "0.6.0"
 description = "Sentinel MCP — Mac desktop app"
 authors = ["Sentinel MCP Team"]
-license = "MIT"
+license-file = "../../../LICENSE"
 edition = "2021"
 rust-version = "1.77.2"
 

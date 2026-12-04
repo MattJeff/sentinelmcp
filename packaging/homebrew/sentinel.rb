@@ -12,7 +12,7 @@ class Sentinel < Formula
   desc "Local-first EDR for MCP servers — discover, fingerprint and monitor MCP servers"
   homepage "https://github.com/MattJeff/sentinelmcp"
   version "0.8.0"
-  license "MIT"
+  license :cannot_represent
 
   on_macos do
     on_arm do

@@ -27,7 +27,7 @@ class SentinelMcp < Formula
   desc "Securite des serveurs MCP : discovery, probing actif, detection rug-pull"
   homepage "https://github.com/MattJeff/sentinelmcp"
   version "0.1.0"
-  license "MIT"
+  license :cannot_represent
 
   head do
     url "https://github.com/MattJeff/sentinelmcp.git", branch: "main"

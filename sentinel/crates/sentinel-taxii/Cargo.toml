@@ -2,7 +2,7 @@
 name = "sentinel-taxii"
 version.workspace = true
 edition = "2021"
-license.workspace = true
+license-file.workspace = true
 description = "Sentinel MCP — client TAXII 2.1 pour publier des bundles STIX vers une collection (discovery, auth, retries, pagination)"
 repository.workspace = true
 homepage.workspace = true

@@ -2,7 +2,7 @@
 name = "sentinel-report"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 description = "Sentinel MCP — génération de rapports MCP09 signés (Ed25519), export PDF/JSON, tableau de bord et flux d'approbation"
 repository.workspace = true
 homepage.workspace = true

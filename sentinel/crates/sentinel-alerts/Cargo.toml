@@ -2,7 +2,7 @@
 name = "sentinel-alerts"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 description = "Sentinel MCP — moteur d'alertes et canaux dashboard/email/webhook, déduplication anti-bruit et export SIEM (CEF/LEEF/ECS)"
 repository.workspace = true
 homepage.workspace = true

@@ -788,7 +788,7 @@
             <div class="privacy-item"><strong>Zero account</strong><span>No sign-up to see your own surface.</span></div>
             <div class="privacy-item"><strong>Zero telemetry</strong><span>No product analytics or inventory upload.</span></div>
             <div class="privacy-item"><strong>Read-only default</strong><span>Blocking and quarantine are explicit opt-ins.</span></div>
-            <div class="privacy-item"><strong>Open &amp; auditable</strong><span>Rust core under the MIT license.</span></div>
+            <div class="privacy-item"><strong>Open &amp; auditable</strong><span>Rust core, source available: MIT with the Commons Clause (no resale).</span></div>
           </div>
         </div>
       </div>
@@ -846,7 +846,7 @@
           <details><summary>Does this “solve” prompt injection?</summary><p>No security product can honestly make that claim. Sentinel detects documented poisoning patterns, Unicode smuggling, line-jumping and YARA matches; it can optionally add a local LLM judge. The full <a href="https://github.com/MattJeff/sentinelmcp/blob/main/docs/DETECTION-MATRIX.md" target="_blank" rel="noreferrer">detection matrix</a> makes partial and uncovered areas explicit.</p></details>
           <details><summary>What leaves my machine?</summary><p>By default, nothing. The outbound gate starts off. SIEM, TAXII, email, webhook, registry and threat-feed connections only run after an operator enables outbound calls.</p></details>
           <details><summary>Is blocking automatic?</summary><p>No. Sentinel is advisory and read-only by default. Approve-before-run enforcement and quarantine are opt-in controls, so adding visibility does not silently break developer workflows.</p></details>
-          <details><summary>Is the local product really free?</summary><p>Yes. The current local tool, detectors, SIEM integrations, STIX/TAXII export and signed reports are MIT-licensed. The planned paid layer is for net-new team and fleet features, not a paywall around the local engine.</p></details>
+          <details><summary>Is the local product really free?</summary><p>Yes. The current local tool, detectors, SIEM integrations, STIX/TAXII export and signed reports are free under the MIT license with the Commons Clause (no resale). The planned paid layer is for net-new team and fleet features, not a paywall around the local engine.</p></details>
         </div>
       </div>
     </section>
@@ -861,7 +861,7 @@
         </a>
         <div class="footer-links"><a href="https://github.com/MattJeff/sentinelmcp" target="_blank" rel="noreferrer">GitHub</a><a href="https://github.com/MattJeff/sentinelmcp/blob/main/docs/QUICKSTART.md" target="_blank" rel="noreferrer">Quickstart</a><a href="https://github.com/MattJeff/sentinelmcp/blob/main/docs/COMPARISON.md" target="_blank" rel="noreferrer">Comparison</a><a href="https://github.com/MattJeff/sentinelmcp/blob/main/PRICING.md" target="_blank" rel="noreferrer">Open-core policy</a></div>
       </div>
-      <div class="footer-bottom"><span>Local-first MCP Detection &amp; Response.</span><span>MIT licensed · Built in Rust · No telemetry</span></div>
+      <div class="footer-bottom"><span>Local-first MCP Detection &amp; Response.</span><span>Free, source available · Built in Rust · No telemetry</span></div>
     </div>
   </footer>
 

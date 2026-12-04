@@ -2,7 +2,7 @@
 name = "sentinel-scan"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 description = "Sentinel MCP — capture stdio/HTTP, normalisation, détection de signature MCP, parsing tools/list et inférence de portée"
 repository.workspace = true
 homepage.workspace = true

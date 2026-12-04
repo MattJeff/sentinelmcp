@@ -2,7 +2,7 @@
 name = "sentinel-store"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 description = "Sentinel MCP — store local embarqué SQLite : inventaire, baselines, historique des contacts, constats et alertes"
 repository.workspace = true
 homepage.workspace = true

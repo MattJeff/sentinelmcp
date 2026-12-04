@@ -2,7 +2,7 @@
 name = "sentinel-cli"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
 description = "Sentinel MCP — CLI de découverte, d'audit statique et de surveillance des serveurs MCP (Model Context Protocol)"
 repository = "https://github.com/MattJeff/sentinelmcp"
 homepage = "https://github.com/MattJeff/sentinelmcp"

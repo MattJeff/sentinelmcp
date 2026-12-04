@@ -9,7 +9,7 @@ Sentinel discovers every MCP server your AI agents expose across <b>14 clients</
 <p align="center">
   <a href="https://github.com/MattJeff/sentinelmcp/releases/latest"><img src="https://img.shields.io/badge/release-v0.8.0-blue" alt="Release"></a>
   <a href="https://github.com/MattJeff/sentinelmcp/actions"><img src="https://img.shields.io/badge/CI-passing-brightgreen" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-lightgrey" alt="License"></a>
   <a href="#quickstart"><img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows%20%7C%20CI-orange" alt="Platform"></a>
   <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/built%20with-Rust-orange" alt="Rust"></a>
 </p>
@@ -267,4 +267,4 @@ pnpm tauri build --bundles dmg
 
 ## License
 
-MIT.
+MIT with the Commons Clause: free to use, modify and redistribute; selling the software, or a service whose value derives from it, is not permitted. See [LICENSE](LICENSE).
