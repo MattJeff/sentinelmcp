@@ -1,6 +1,6 @@
 # Pricing & Licensing — open-core
 
-> **The local tool is free and open-source (MIT), forever — including SIEM, STIX/TAXII and signed
+> **The local tool is free and source-available (MIT + Commons Clause: no resale), forever — including SIEM, STIX/TAXII and signed
 > reports.** We don't gate detection. The paid layer is the **team / managed / hosted** surface built
 > *on top* — collaboration, fleet, SSO, support — never a paywall on what already ships open.
 >
@@ -12,13 +12,13 @@
 ## The rule we won't break
 
 **Nothing that is open today ever gets taken behind a paywall.** SIEM connectors, STIX/TAXII, Ed25519
-signed reports, every detector — all MIT, all free, all permanent. Retroactively gating open code burns
-trust (and you can't relicense what's already MIT anyway). The paid tier must be *new* value for *teams*,
+signed reports, every detector — all free, all permanent. Retroactively gating open code burns
+trust. The paid tier must be *new* value for *teams*,
 not a tax on individuals.
 
 ---
 
-## Free & open — **the whole local tool, forever (MIT)**
+## Free & open — **the whole local tool, forever (MIT + Commons Clause)**
 
 Everything a developer or a single machine/CI needs. No account, no telemetry, no limits.
 
@@ -40,7 +40,7 @@ Everything a developer or a single machine/CI needs. No account, no telemetry, n
 ## Paid — **the team & managed layer** (new value, built on top)
 
 These do **not** exist in the local tool today; they're net-new, multi-user/org-scale capabilities.
-Source-available (not MIT) so the company is fundable, but never gating the open core.
+Separately licensed so the company is fundable, but never gating the open core.
 
 ### Team — *~$19 / dev / month (annual)* or *$249 / month flat, ≤15 devs*
 *Targets Maya, Head of AppSec — below Snyk (~$25/dev), Socket (~$25–50/dev).*
@@ -79,11 +79,11 @@ Open-core *structure*, adoption-first *sequencing*:
 
 | Layer | License | Why |
 |---|---|---|
-| The whole current tool (core) | **MIT** | Max adoption & trust; auditable security tool; permanent. |
+| The whole current tool (core) | **MIT + Commons Clause** | Free to use, modify and share; auditable security tool; permanent. Nobody may resell it. |
 | New Team/Enterprise layer | **Source-available (e.g. BSL 1.1 → converts to Apache/MIT after N years)** | Fundable company without closing the core; converts to open over time. |
 | Contributions | **DCO sign-off** (`git commit -s`) | Clean, relicensable provenance — what every acquirer's due diligence checks. |
 
-- No surprise relicensing of MIT code.
+- Releases up to v0.8.0 were published under plain MIT and stay MIT. Everything after is MIT + Commons Clause, which only adds one rule: the tool stays free, no resale.
 - DCO (not a heavy CLA) keeps contribution friction near zero.
 
 ---

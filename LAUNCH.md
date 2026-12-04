@@ -109,9 +109,9 @@ Show HN: Sentinel – a local, read-only EDR for MCP servers (Rust, zero cloud)
 > keep the tool. Worth a 20-min look?
 
 ### Cold email newsletters
-> **Subject:** Local-first EDR for MCP servers (open source, maps to OWASP MCP Top 10)
+> **Subject:** Local-first EDR for MCP servers (free, source-available, maps to OWASP MCP Top 10)
 >
-> Hi {name} — love your MCP-security coverage. I shipped **Sentinel MCP**, an open-source, 100% LOCAL
+> Hi {name} — love your MCP-security coverage. I shipped **Sentinel MCP**, a free, source-available, 100% LOCAL
 > EDR for MCP servers (Rust). It discovers servers across 14 clients, takes a canonical SHA-256
 > fingerprint, and detects tool poisoning (40+ patterns + Unicode smuggling + line-jumping + optional
 > local LLM judge), rug-pulls, typosquats, CVEs and lethal-trifecta exfil combos. For SOC teams it
@@ -121,7 +121,7 @@ Show HN: Sentinel – a local, read-only EDR for MCP servers (Rust, zero cloud)
 ### Pricing — open-core (détail complet dans [`PRICING.md`](PRICING.md))
 | Tier | Prix | Inclus |
 |---|---|---|
-| **Local** | Gratuit (MIT, **pour toujours**) | **Tout l'outil local** : découverte 14 clients, empreintes + drift, toutes les détections, approve-before-run, **SIEM + STIX/TAXII + rapports signés**, desktop + CLI + GitHub Action. 1 machine, sans compte, sans télémétrie. |
+| **Local** | Gratuit (MIT + Commons Clause, **pour toujours**) | **Tout l'outil local** : découverte 14 clients, empreintes + drift, toutes les détections, approve-before-run, **SIEM + STIX/TAXII + rapports signés**, desktop + CLI + GitHub Action. 1 machine, sans compte, sans télémétrie. |
 | **Team** | ~19 $/dev/mo (annuel) | Couche **nouvelle** multi-utilisateurs : baselines partagées cross-machine, policies & allow/deny centralisées, historique/audit org-wide, fleet dashboard, SSO/RBAC. *(Sous Snyk ~25 $/dev.)* |
 | **Enterprise** | Sur devis | Control plane managé/hébergé, SAML/SCIM, feed threat-intel curé, SLAs, support, déploiement. |
 
