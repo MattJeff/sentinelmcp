@@ -1,0 +1,22 @@
+{
+  "manifest_version": "0.4",
+  "name": "sentinel-mcp",
+  "display_name": "Sentinel MCP",
+  "version": "0.8.0",
+  "description": "Local security workspace for your MCP servers: inventory, fingerprints, tool-poisoning and rug-pull detection, approvals, signed reports.",
+  "author": { "name": "Sentinel MCP Team", "url": "https://github.com/MattJeff/sentinelmcp" },
+  "homepage": "https://sentinelmcp.dev",
+  "repository": { "type": "git", "url": "https://github.com/MattJeff/sentinelmcp" },
+  "license": "MIT with Commons Clause",
+  "keywords": ["mcp", "security", "audit"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/sentinel-mcp",
+    "mcp_config": { "command": "${__dirname}/server/sentinel-mcp", "args": [] }
+  },
+  "tools": [
+    { "name": "open_sentinel", "description": "Open the Sentinel MCP security workspace" },
+    { "name": "sentinel_report", "description": "Generate the signed audit report (PDF + JSON)" }
+  ],
+  "compatibility": { "platforms": ["darwin", "linux"] }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "sentinel-mcp"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+description = "Sentinel MCP — serveur MCP (stdio) + vue MCP Apps pour Claude"
+
+[dependencies]
+sentinel-protocol = { workspace = true }
+sentinel-store = { workspace = true }
+sentinel-scan = { workspace = true }
+sentinel-detect = { workspace = true }
+sentinel-report = { workspace = true }
+sentinel-discovery = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+dirs = "5"

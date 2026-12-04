@@ -1,0 +1,17 @@
+[package]
+name = "sentinel-protocol"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+description = "Sentinel MCP — types et contrats partagés (sans logique métier) entre les modules de Sentinel"
+repository.workspace = true
+homepage.workspace = true
+keywords = ["mcp", "security", "protocol", "ai", "types"]
+categories = ["data-structures", "development-tools"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }

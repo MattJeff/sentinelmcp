@@ -1,0 +1,310 @@
+//! Tests d'intégration pour la capture HTTP passif (agent 1.2).
+//!
+//! Ces tests lancent un faux serveur MCP upstream en axum, démarrent le proxy
+//! `CaptureHttp` sur un port libre, envoient des requêtes HTTP comme le ferait
+//! un agent IA, et vérifient les `EvenementBrut` reçus via le canal mpsc.
+
+use std::net::SocketAddr;
+use std::time::Duration;
+
+use axum::body::Body;
+use axum::http::StatusCode;
+use axum::response::Response;
+use axum::routing::{get, post};
+use axum::Router;
+use bytes::Bytes;
+use reqwest::Client;
+use sentinel_protocol::{Direction, Transport};
+use sentinel_scan::http::CaptureHttp;
+use tokio::sync::mpsc;
+use tokio::time::timeout;
+
+// ---------------------------------------------------------------------------
+// Utilitaires
+// ---------------------------------------------------------------------------
+
+/// Démarre un faux serveur MCP upstream et retourne son adresse.
+async fn demarrer_upstream_factice(app: Router) -> SocketAddr {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind upstream");
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+    addr
+}
+
+/// Démarre le proxy `CaptureHttp` et retourne (adresse proxy, récepteur mpsc).
+///
+/// On pré-bind le listener pour récupérer l'adresse réelle avant de lancer
+/// la tâche, puis on passe le listener à `servir_sur` pour éviter le double-bind.
+async fn demarrer_proxy(
+    upstream: SocketAddr,
+) -> (SocketAddr, mpsc::Receiver<sentinel_protocol::EvenementBrut>) {
+    let (tx, rx) = mpsc::channel(32);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind proxy");
+    let addr = listener.local_addr().unwrap();
+    let upstream_url = format!("http://{}", upstream);
+
+    let capture = CaptureHttp::nouvelle(tx, upstream_url);
+
+    tokio::spawn(async move {
+        capture.servir_sur(listener).await.unwrap();
+    });
+
+    // Laisse le temps au serveur de démarrer.
+    tokio::time::sleep(Duration::from_millis(50)).await;
+
+    (addr, rx)
+}
+
+// ---------------------------------------------------------------------------
+// Test 1 : POST JSON-RPC traverse le proxy avec le bon Mcp-Session-Id
+// ---------------------------------------------------------------------------
+
+#[tokio::test]
+async fn post_jsonrpc_produit_evenement_avec_session_id() {
+    // Upstream factice qui répond 200 + JSON minimaliste.
+    let upstream_app = Router::new().route(
+        "/mcp",
+        post(|| async {
+            Response::builder()
+                .status(200)
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    r#"{"jsonrpc":"2.0","result":{},"id":1}"#,
+                ))
+                .unwrap()
+        }),
+    );
+
+    let upstream_addr = demarrer_upstream_factice(upstream_app).await;
+    let (proxy_addr, mut rx) = demarrer_proxy(upstream_addr).await;
+
+    let client = Client::new();
+    let payload = r#"{"jsonrpc":"2.0","method":"initialize","id":1}"#;
+
+    let _resp = client
+        .post(format!("http://{}/mcp", proxy_addr))
+        .header("content-type", "application/json")
+        .header("mcp-session-id", "session-test-001")
+        .body(payload)
+        .send()
+        .await
+        .expect("requête POST");
+
+    // Événement client → serveur.
+    let evt_requete = timeout(Duration::from_secs(2), rx.recv())
+        .await
+        .expect("timeout")
+        .expect("evenement requete");
+
+    assert_eq!(evt_requete.session_id, "session-test-001");
+    assert_eq!(evt_requete.transport, Transport::Http);
+    assert_eq!(evt_requete.direction, Direction::ClientVersServeur);
+    assert_eq!(evt_requete.methode.as_deref(), Some("initialize"));
+
+    // Événement serveur → client.
+    let evt_reponse = timeout(Duration::from_secs(2), rx.recv())
+        .await
+        .expect("timeout reponse")
+        .expect("evenement reponse");
+
+    assert_eq!(evt_reponse.session_id, "session-test-001");
+    assert_eq!(evt_reponse.direction, Direction::ServeurVersClient);
+}
+
+// ---------------------------------------------------------------------------
+// Test 2 : réponse SSE multi-événements → un EvenementBrut par message
+// ---------------------------------------------------------------------------
+
+#[tokio::test]
+async fn sse_multi_evenements_produit_un_evenement_par_message() {
+    // Upstream SSE qui envoie deux messages JSON-RPC.
+    let upstream_app = Router::new().route(
+        "/mcp",
+        get(|| async {
+            let corps = concat!(
+                "data: {\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"id\":2}\n\n",
+                "data: {\"jsonrpc\":\"2.0\",\"result\":{\"tools\":[]},\"id\":2}\n\n",
+            );
+            Response::builder()
+                .status(200)
+                .header("content-type", "text/event-stream")
+                .header("cache-control", "no-cache")
+                .body(Body::from(corps))
+                .unwrap()
+        }),
+    );
+
+    let upstream_addr = demarrer_upstream_factice(upstream_app).await;
+    let (proxy_addr, mut rx) = demarrer_proxy(upstream_addr).await;
+
+    let client = Client::new();
+    let _resp = client
+        .get(format!("http://{}/mcp", proxy_addr))
+        .header("accept", "text/event-stream")
+        .header("mcp-session-id", "session-sse-001")
+        // Lit la réponse entière pour déclencher le traitement.
+        .send()
+        .await
+        .expect("requete GET SSE");
+
+    // Consomme le corps SSE côté client pour que le proxy le streame entièrement.
+    let _corps = _resp.bytes().await.expect("lecture corps SSE");
+
+    // Deux événements SSE attendus (+ éventuellement aucun événement côté requête GET).
+    let mut nb_serveur_vers_client = 0;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(3);
+
+    loop {
+        match timeout(
+            deadline.saturating_duration_since(tokio::time::Instant::now()),
+            rx.recv(),
+        )
+        .await
+        {
+            Ok(Some(evt)) => {
+                if evt.direction == Direction::ServeurVersClient {
+                    nb_serveur_vers_client += 1;
+                    assert_eq!(evt.session_id, "session-sse-001");
+                    assert_eq!(evt.transport, Transport::Http);
+                }
+                if nb_serveur_vers_client >= 2 {
+                    break;
+                }
+            }
+            _ => break,
+        }
+    }
+
+    assert_eq!(
+        nb_serveur_vers_client, 2,
+        "exactement 2 événements SSE serveur->client attendus"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Test 2b : message SSE coupé à une frontière de chunk → reconstitué (B3)
+// ---------------------------------------------------------------------------
+
+#[tokio::test]
+async fn sse_message_coupe_entre_chunks_est_capture() {
+    // Upstream SSE qui livre UNE seule ligne `data:` en DEUX chunks séparés par
+    // un délai, coupée au milieu du JSON-RPC. Sans persistance du tampon résiduel
+    // entre chunks, le message serait perdu (faux négatif critique pour l'EDR).
+    let upstream_app = Router::new().route(
+        "/mcp",
+        get(|| async {
+            let flux = futures::stream::unfold(0u8, |etat| async move {
+                match etat {
+                    0 => {
+                        // Première moitié : ligne `data:` incomplète (pas de \n).
+                        let c = Bytes::from_static(
+                            b"data: {\"jsonrpc\":\"2.0\",\"method\":\"tools/call\"",
+                        );
+                        Some((Ok::<Bytes, std::io::Error>(c), 1u8))
+                    }
+                    1 => {
+                        // Délai réel : force deux lectures distinctes côté client.
+                        tokio::time::sleep(Duration::from_millis(150)).await;
+                        let c = Bytes::from_static(b",\"id\":7}\n\n");
+                        Some((Ok::<Bytes, std::io::Error>(c), 2u8))
+                    }
+                    _ => None,
+                }
+            });
+            Response::builder()
+                .status(200)
+                .header("content-type", "text/event-stream")
+                .header("cache-control", "no-cache")
+                .body(Body::from_stream(flux))
+                .unwrap()
+        }),
+    );
+
+    let upstream_addr = demarrer_upstream_factice(upstream_app).await;
+    let (proxy_addr, mut rx) = demarrer_proxy(upstream_addr).await;
+
+    let client = Client::new();
+    let resp = client
+        .get(format!("http://{}/mcp", proxy_addr))
+        .header("accept", "text/event-stream")
+        .header("mcp-session-id", "session-sse-coupe")
+        .send()
+        .await
+        .expect("requete GET SSE coupée");
+
+    // Consomme le corps SSE pour que le proxy streame les deux chunks.
+    let _corps = resp.bytes().await.expect("lecture corps SSE");
+
+    // Le message fragmenté doit avoir été reconstitué puis capturé.
+    let evt = timeout(Duration::from_secs(3), async {
+        loop {
+            match rx.recv().await {
+                Some(e) if e.direction == Direction::ServeurVersClient => break Some(e),
+                Some(_) => continue,
+                None => break None,
+            }
+        }
+    })
+    .await
+    .expect("timeout : message SSE fragmenté non capturé (tampon résiduel perdu)")
+    .expect("un événement serveur->client attendu");
+
+    assert_eq!(evt.session_id, "session-sse-coupe");
+    assert_eq!(evt.transport, Transport::Http);
+    assert_eq!(
+        evt.methode.as_deref(),
+        Some("tools/call"),
+        "la ligne data: coupée doit être recollée et son method extrait"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Test 3 : les octets du corps sont retransmis bit-exact
+// ---------------------------------------------------------------------------
+
+#[tokio::test]
+async fn corps_retransmis_bit_exact() {
+    // Payload arbitraire (non-MCP, mais JSON valide pour que le proxy ne plante pas).
+    let payload_original = "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"params\":{\"data\":\"abc123\0\"},\"id\":99}";
+    let payload_bytes = payload_original.as_bytes().to_vec();
+
+    let upstream_app = Router::new().route(
+        "/mcp",
+        post(|body: Bytes| async move {
+            // L'upstream renvoie le même corps pour simuler un round-trip.
+            Response::builder()
+                .status(200)
+                .header("content-type", "application/json")
+                .body(Body::from(body))
+                .unwrap()
+        }),
+    );
+
+    let upstream_addr = demarrer_upstream_factice(upstream_app).await;
+    let (proxy_addr, _rx) = demarrer_proxy(upstream_addr).await;
+
+    let client = Client::new();
+    let reponse = client
+        .post(format!("http://{}/mcp", proxy_addr))
+        .header("content-type", "application/json")
+        .header("mcp-session-id", "session-roundtrip")
+        .body(payload_bytes.clone())
+        .send()
+        .await
+        .expect("requete round-trip");
+
+    assert_eq!(reponse.status(), StatusCode::OK);
+
+    let corps_recu = reponse.bytes().await.expect("lecture corps retour");
+    assert_eq!(
+        corps_recu.as_ref(),
+        payload_bytes.as_slice(),
+        "les octets du corps doivent être identiques (round-trip bit-exact)"
+    );
+}

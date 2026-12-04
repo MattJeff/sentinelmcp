@@ -1,0 +1,38 @@
+[package]
+name = "sentinel-alerts"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+description = "Sentinel MCP — moteur d'alertes et canaux dashboard/email/webhook, déduplication anti-bruit et export SIEM (CEF/LEEF/ECS)"
+repository.workspace = true
+homepage.workspace = true
+keywords = ["mcp", "security", "alerting", "siem", "webhook"]
+categories = ["development-tools", "email"]
+
+[dependencies]
+sentinel-protocol = { workspace = true }
+sentinel-store = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+reqwest = { workspace = true }
+lettre = { workspace = true }
+axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+tokio-rustls = "0.26"
+rustls = "0.23"
+rustls-pemfile = "2"
+rustls-platform-verifier = "0.5"
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "sync-secret-service"] }
+
+[dev-dependencies]
+wiremock = "0.6"
+rcgen = "0.13"
